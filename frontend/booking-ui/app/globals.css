@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-dark font-sans antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-navy text-white px-6 py-3 font-semibold tracking-wide uppercase text-sm
+           hover:bg-navy-light transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-gold {
+    @apply bg-gold text-navy px-6 py-3 font-semibold tracking-wide uppercase text-sm
+           hover:bg-gold-light transition-colors duration-200;
+  }
+
+  .btn-outline {
+    @apply border border-navy text-navy px-6 py-3 font-semibold tracking-wide uppercase text-sm
+           hover:bg-navy hover:text-white transition-colors duration-200;
+  }
+
+  .input-field {
+    @apply w-full border border-gray-300 px-4 py-3 text-dark placeholder-muted
+           focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy bg-white;
+  }
+
+  .section-title {
+    @apply text-2xl font-serif text-navy tracking-wide;
+  }
+
+  .gold-divider {
+    @apply w-16 h-0.5 bg-gold mt-2 mb-6;
+  }
+}
