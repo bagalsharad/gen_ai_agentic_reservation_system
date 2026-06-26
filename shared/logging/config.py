@@ -47,7 +47,7 @@ def configure_logging(service_name: str, log_level: str = "INFO") -> None:
             __import__("logging").getLevelName(log_level)
         ),
         context_class=dict,
-        logger_factory=structlog.PrintLoggerFactory(),
+        logger_factory=structlog.stdlib.LoggerFactory(),
         cache_logger_on_first_use=True,
     )
     structlog.contextvars.clear_contextvars()

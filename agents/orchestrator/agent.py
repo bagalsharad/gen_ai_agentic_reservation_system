@@ -62,6 +62,13 @@ MCP_SERVERS = {
             "NOTIFICATION_SERVICE_URL": os.getenv("NOTIFICATION_SERVICE_URL", "http://localhost:8005"),
         },
     ),
+    "channel": StdioServerParameters(
+        command="python",
+        args=["mcp-servers/channel-mcp/server.py"],
+        env={
+            "CHANNEL_SERVICE_URL": os.getenv("CHANNEL_SERVICE_URL", "http://localhost:8006"),
+        },
+    ),
 }
 
 SYSTEM_PROMPT = """You are the Orchestrator for a hotel reservation system (equivalent to Marriott's MARSHA).
@@ -148,6 +155,9 @@ class OrchestratorAgent:
             "send_sms": "notify",
             "send_reminder": "notify",
             "send_cancellation": "notify",
+            "get_channel_config": "channel",
+            "sync_channel": "channel",
+            "get_sync_log": "channel",
         }
 
         server_name = tool_to_server.get(tool_name)
@@ -221,26 +231,32 @@ class OrchestratorAgent:
 async def main():
     agent = OrchestratorAgent()
 
-    # For production, connect all servers. For demo, connect inventory + booking only.
-    async with agent._connect_server("inventory", MCP_SERVERS["inventory"]) as inv_session:
-        async with agent._connect_server("booking", MCP_SERVERS["booking"]) as book_session:
-            agent.all_tools = (
-                await agent._load_tools_from_session(inv_session, "inventory")
-                + await agent._load_tools_from_session(book_session, "booking")
-            )
+    server_names = list(MCP_SERVERS.keys())
+
+    async def _connect_all(names: list[str], idx: int = 0):
+        if idx == len(names):
+            all_tools = []
+            for name, session in agent.sessions.items():
+                all_tools += await agent._load_tools_from_session(session, name)
+            agent.all_tools = all_tools
 
             history = []
             print("Reservation Agent ready. Type 'exit' to quit.\n")
-
             while True:
                 user_input = input("Guest: ").strip()
                 if user_input.lower() in ("exit", "quit"):
                     break
                 if not user_input:
                     continue
-
                 reply, history = await agent.run_conversation(user_input, history)
                 print(f"\nAgent: {reply}\n")
+            return
+
+        name = names[idx]
+        async with agent._connect_server(name, MCP_SERVERS[name]):
+            await _connect_all(names, idx + 1)
+
+    await _connect_all(server_names)
 
 
 if __name__ == "__main__":
